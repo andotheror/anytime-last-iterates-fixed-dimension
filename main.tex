@@ -1,0 +1,343 @@
+\documentclass[twoside]{article}
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\dist}{\operatorname{dist}}
+\begin{document}
+\runningauthor{}
+\twocolumn[
+\aistatstitle{Anytime Last Iterates in Fixed Dimension}
+\aistatsauthor{Pahan Dewasurendra}
+\aistatsaddress{Johns Hopkins University}
+]
+\begin{abstract}
+The standard horizon-free subgradient schedules, $\eta_t\asymp t^{-1/2}$ for convex objectives and $\eta_t\asymp t^{-1}$ under strong convexity, have last-iterate guarantees worse than the optimal rates by a logarithmic factor. Known matching examples use dimension growing with the horizon. We prove that this loss disappears in every fixed dimension for deterministic projected subgradient descent. The key is a pathwise conversion theorem for arbitrary positive and adaptive steps. On any suffix, the terminal objective can exceed the best suffix value by at most twice the suffix trajectory rank times the Lipschitz constant times the largest realized step length. The proof combines last exits from consecutive objective levels with a rank bound for obtuse vectors in a common open halfspace. Combining this conversion with suffix regret yields $O(dDL/\sqrt n)$ for $\eta_t=D/(L\sqrt t)$ on a domain of diameter $D$, and $O(dL^2/(\mu n))$ for both standard strongly convex schedules. Thus their horizon dependence is minimax optimal for every fixed dimension. The result complements recent dimension-free anytime impossibility and sharp horizon-tuned constant-step theory. It also gives data-dependent bounds in terms of trajectory rank and realized, rather than worst-case, step lengths.
+\end{abstract}
+
+\section{Introduction}
+
+Projected subgradient descent is among the simplest methods for nonsmooth convex optimization. Its averages attain the optimal $n^{-1/2}$ rate for Lipschitz convex objectives and the optimal $n^{-1}$ rate under strong convexity. The last iterate is more delicate. For the standard horizon-free schedules
+\[
+\eta_t\asymp t^{-1/2}
+\quad\text{and}\quad
+\eta_t\asymp t^{-1},
+\]
+the classical guarantees lose a factor $\log n$ \citep{shamir2013sgd,harvey2019tight}. High-dimensional deterministic constructions show that these losses are real \citep{harvey2019tight}. Horizon-dependent schedules can remove them \citep{jain2021making,zamani2025exact}, but they must know when the algorithm will stop.
+
+Dimension changes this picture. \citet{koren2020open} asked whether standard last iterates recover the optimal horizon rate when dimension is fixed. \citet{liu2021dimension} proved lower bounds proportional to $\log d$, but left dimension-dependent upper bounds open. Very recent work resolves the deterministic question for a horizon-tuned constant step. For $\eta=\Theta(n^{-1/2})$, the sharp terminal excursion is $\Theta(\min\{d,\log n\})\eta L^2$ \citep{beretta2026sharp}. That theorem does not cover a single decreasing schedule that is run without a stopping horizon.
+
+This distinction matters. \citet{kornowski2026last} prove that no horizon-free step sequence has a dimension-free optimal last-iterate guarantee. Their obstruction is high-dimensional. It remains compatible with an optimal rate whose constant depends on fixed dimension. The decreasing-step analogue of the fixed-dimensional question has therefore remained open.
+
+We answer it positively for deterministic projected subgradient descent. Our main result is not tied to a power law. It converts a good point on any suffix into a terminal guarantee for arbitrary positive steps, including steps selected adaptively from the past. The dimension is replaced by the rank of the observed suffix trajectory, and the scale is the largest realized step length rather than the worst-case bound $L\max_t\eta_t$.
+
+\paragraph{Contributions.} Let $x_n$ be the last iterate and consider a suffix $x_s,\ldots,x_n$. If $r_{s,n}$ is the dimension of the span of its terminal displacements, then
+\begin{equation}
+f(x_n)-\min_{s\leq t\leq n}f(x_t)
+\leq 2r_{s,n}L\max_{s\leq t<n}\eta_t\|g_t\|.
+\label{eq:master-intro}
+\end{equation}
+This pathwise inequality has three consequences.
+\begin{itemize}
+\item For every nonincreasing step sequence on a bounded domain, it gives a last-iterate bound from one suffix regret calculation.
+\item For $\eta_t=\alpha D/(L\sqrt t)$, it gives $(\alpha^{-1}+\alpha+4\alpha d)DL/\sqrt n$. In particular, the rate is $O_d(n^{-1/2})$ for every fixed $d$.
+\item For a $\mu$-strongly convex objective, both $\eta_t=1/(\mu t)$ and $\eta_t=2/\{\mu(t+1)\}$ give $O(dL^2/(\mu n))$. This removes the horizon logarithm left by existing last-iterate analyses of these standard schedules.
+\end{itemize}
+
+The result is deterministic. It does not extend mechanically to stochastic gradients because a realized noisy direction need not be a subgradient of the population objective. This boundary is substantive. Recent one-dimensional examples retain a logarithmic loss under general bounded-variance stochastic oracles \citep{beretta2026stochastic}.
+
+\section{Setting}
+
+Let $\cX\subseteq\R^d$ be nonempty, closed, and convex. Let $f$ be convex on a neighborhood of $\cX$, attain its constrained minimum $f^*$, and satisfy
+\begin{equation}
+\|g\|\leq L
+\quad\text{for every }x\in\cX\text{ and }g\in\partial f(x).
+\label{eq:lipschitz}
+\end{equation}
+Starting from $x_1\in\cX$, projected subgradient descent selects arbitrary $g_t\in\partial f(x_t)$ and positive steps $\eta_t$, then updates
+\begin{equation}
+x_{t+1}=\Pi_{\cX}(x_t-\eta_tg_t).
+\label{eq:algorithm}
+\end{equation}
+The steps may depend on the preceding trajectory. Every result below is pathwise, so no measurability condition is needed.
+
+For $1\leq s<n$, define
+\begin{align}
+\rho_{s,n}&:=\max_{s\leq t<n}\eta_t\|g_t\|,
+\label{eq:rho}\\
+r_{s,n}&:=\dim\operatorname{span}\{x_n-x_t:s\leq t\leq n\}.
+\label{eq:rank}
+\end{align}
+Always $r_{s,n}\leq\min\{d,n-s\}$. It may be much smaller than $d$ if the iterates remain in a data-dependent low-dimensional affine space.
+
+The projection inequality gives, for every $z\in\cX$,
+\begin{equation}
+\|x_{t+1}-z\|^2
+\leq\|x_t-z\|^2+\eta_t^2\|g_t\|^2
+-2\eta_t\{f(x_t)-f(z)\}.
+\label{eq:projection}
+\end{equation}
+Our proof extracts geometric information from this familiar estimate rather than summing it only against a minimizer.
+
+\section{A Rank-Adaptive Conversion}
+
+\begin{theorem}[Suffix-to-last conversion]
+\label{thm:master}
+Every trajectory generated by \eqref{eq:algorithm} satisfies, for every $1\leq s<n$,
+\begin{equation}
+f(x_n)-\min_{s\leq t\leq n}f(x_t)
+\leq 2r_{s,n}L\rho_{s,n}.
+\label{eq:master}
+\end{equation}
+Consequently,
+\begin{equation}
+f(x_n)-\min_{s\leq t\leq n}f(x_t)
+\leq2dL^2\max_{s\leq t<n}\eta_t.
+\label{eq:ambient}
+\end{equation}
+\end{theorem}
+
+The theorem is meaningful even when the domain is unbounded and the steps are nonmonotone. Its scale $\rho_{s,n}$ is invariant under reciprocal rescaling of the step and selected subgradient.
+
+\begin{proof}
+The claim is immediate if $\rho_{s,n}=0$. Assume it is positive. Translate by an arbitrary point, scale points by $\rho_{s,n}$, and scale objective values by $L\rho_{s,n}$. We may therefore work with iterates $y_t$, objective $F$, and numbers
+\[
+a_t=\frac{\eta_tL}{\rho_{s,n}},
+\qquad
+b_t=\frac{\eta_t\|g_t\|}{\rho_{s,n}}\leq1.
+\]
+Writing $h_t=g_t/L\in\partial F(y_t)$, inequality \eqref{eq:projection} becomes
+\begin{equation}
+\|y_{t+1}-z\|^2\leq\|y_t-z\|^2+b_t^2-2a_t\{F(y_t)-F(z)\}.
+\label{eq:normalized}
+\end{equation}
+Also $|F(y_{t+1})-F(y_t)|\leq1$ because the projected update has length at most $b_t$ and $F$ is one-Lipschitz.
+
+Put $m=\min_{s\leq t\leq n}F(y_t)$, $H=F(y_n)$, and $q=H-m$. There is nothing to prove if $q=0$. Otherwise set $J=\lceil q\rceil-1$. For $0\leq j\leq J$, let $I_j=\{t\in\{s,\ldots,n\}:F(y_t)\leq m+j\}$ and define
+\[
+\tau_j=\max I_j,
+\qquad p_j=y_{\tau_j},
+\qquad v_j=y_n-p_j.
+\]
+The one-step objective bound implies
+\begin{equation}
+\tau_0<\tau_1<\cdots<\tau_J<n.
+\label{eq:exits}
+\end{equation}
+
+Use \eqref{eq:normalized} with comparator $p_j$ and sum from $\tau_j$ to $n-1$. Every later function gap is positive, while the first is zero, hence
+\begin{equation}
+\|v_j\|^2\leq\sum_{t=\tau_j}^{n-1}b_t^2.
+\label{eq:vnorm}
+\end{equation}
+Now take $i\leq j-2$. By \eqref{eq:exits}, every $t\geq\tau_j$ occurs after the last visit below $m+i+1$. Thus $F(y_t)-F(p_i)>1$. Moreover,
+\begin{equation}
+\frac{b_t^2}{a_t}
+=\frac{\eta_t\|g_t\|^2}{L\rho_{s,n}}
+\leq\frac{\eta_t\|g_t\|}{\rho_{s,n}}=b_t\leq1.
+\label{eq:ratio}
+\end{equation}
+Summing \eqref{eq:normalized} with comparator $p_i$ from $\tau_j$ to $n-1$ and using \eqref{eq:ratio} gives
+\[
+\|y_n-p_i\|^2
+<\|p_j-p_i\|^2-\sum_{t=\tau_j}^{n-1}b_t^2
+\leq\|p_j-p_i\|^2-\|v_j\|^2.
+\]
+Since $p_j-p_i=v_i-v_j$, expansion yields
+\begin{equation}
+\langle v_i,v_j\rangle<0
+\quad\text{whenever }|i-j|\geq2.
+\label{eq:obtuse}
+\end{equation}
+
+Choose $h_n\in\partial F(y_n)$. Convexity at $y_n$ gives
+\begin{equation}
+\langle h_n,v_j\rangle
+\geq H-F(p_j)\geq q-j>0.
+\label{eq:halfspace}
+\end{equation}
+Within each parity class, the $v_j$ are pairwise obtuse and lie in the same open halfspace. Such vectors are linearly independent. A proof is recalled in the supplement. They all lie in the span defining $r_{s,n}$, so each parity class has at most $r_{s,n}$ members. Therefore $J+1\leq2r_{s,n}$. Since $q\leq J+1$, undoing the normalization proves \eqref{eq:master}. The bounds $r_{s,n}\leq d$ and $\rho_{s,n}\leq L\max_t\eta_t$ prove \eqref{eq:ambient}.
+\end{proof}
+
+The parity split is necessary because consecutive last-exit vectors need not be obtuse. The rank dependence is also unavoidable for a conversion that covers constant steps. The multiscale support-function trajectories of \citet{beretta2026sharp} start at a minimizer and have terminal excursion linear in their dimension.
+
+\section{Convex Anytime Rates}
+
+We first combine Theorem~\ref{thm:master} with a suffix regret estimate that retains the actual gradient norms.
+
+\begin{proposition}[Nonincreasing steps]
+\label{prop:convex}
+Suppose $\cX$ has diameter at most $D$ and $\eta_t$ is nonincreasing. For every $1\leq s<n$,
+\begin{align}
+f(x_n)-f^*
+&\leq2r_{s,n}L\rho_{s,n}
+\nonumber\\
+&\quad+\frac{D^2/\eta_{n-1}+\sum_{t=s}^{n-1}\eta_t\|g_t\|^2}{2(n-s)}.
+\label{eq:convex-general}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Divide \eqref{eq:projection}, with a minimizer as comparator, by $2\eta_t$ and sum over the suffix. Because $\eta_t$ is nonincreasing and all squared distances are at most $D^2$, summation by parts bounds the distance contribution by $D^2/(2\eta_{n-1})$. At least one suffix iterate before $n$ has gap no larger than the resulting average. Apply Theorem~\ref{thm:master}.
+\end{proof}
+
+\begin{corollary}[The standard convex schedule]
+\label{cor:convex}
+Let $n\geq4$ and
+\begin{equation}
+\eta_t=\frac{\alpha D}{L\sqrt t},\qquad \alpha>0.
+\label{eq:sqrt-schedule}
+\end{equation}
+Then
+\begin{equation}
+f(x_n)-f^*
+\leq\frac{DL}{\sqrt n}\{\alpha^{-1}+\alpha+4\alpha r_{\lfloor n/2\rfloor,n}\}.
+\label{eq:convex-rate}
+\end{equation}
+In particular, $\alpha=1$ gives $(4d+2)DL/\sqrt n$. If $d$ is known, taking $\alpha=(4d+1)^{-1/2}$ gives $2\sqrt{4d+1}\,DL/\sqrt n$.
+\end{corollary}
+
+The proof is in the supplement. The classical dimension-free analysis is $O(DL\log n/\sqrt n)$ \citep{shamir2013sgd}. Combining it with \eqref{eq:convex-rate} at $\alpha=1$ gives
+\begin{equation}
+f(x_n)-f^*=O\left(\frac{DL}{\sqrt n}\min\{d+1,\log(n+1)\}\right).
+\label{eq:convex-phase}
+\end{equation}
+The lower bound of \citet{liu2021dimension} is $\Omega(DL\log(d+1)/\sqrt n)$ for schedule \eqref{eq:sqrt-schedule}. Thus a dimension gap remains, but the dependence on $n$ is now exact for every fixed $d$. This is precisely what high-dimensional anytime impossibility cannot rule out.
+
+The same argument identifies the horizon exponent for every polynomially decreasing schedule.
+
+\begin{corollary}[Polynomial schedules]
+\label{cor:polynomial}
+Let $q\in(0,1)$, $n\geq4$, and
+\[
+\eta_t=\frac{\alpha D}{Lt^q}.
+\]
+With $r=r_{\lfloor n/2\rfloor,n}$,
+\begin{equation}
+f(x_n)-f^*
+\leq DL\left\{\frac{n^{q-1}}{\alpha}
++(8r+2)\alpha n^{-q}\right\}.
+\label{eq:polynomial}
+\end{equation}
+Thus the best horizon exponent in this family is attained uniquely at $q=1/2$. For fixed $r$, slower decay is limited by terminal excursion and faster decay is limited by reaching a good suffix point.
+\end{corollary}
+
+The linear rank factor in \eqref{eq:convex-rate} cannot be removed uniformly over the usual class $\eta_t=\Theta(t^{-1/2})$. The following result uses a staircase schedule fixed once and for all, not a schedule chosen after seeing the stopping horizon.
+
+\begin{theorem}[An anytime linear-dimension lower bound]
+\label{thm:staircase}
+Define the nonincreasing horizon-free schedule
+\begin{equation}
+\eta_t=2^{-j/2}
+\quad\text{when }2^j\leq t<2^{j+1}.
+\label{eq:staircase}
+\end{equation}
+It satisfies $t^{-1/2}\leq\eta_t<\sqrt2\,t^{-1/2}$. For every integer $k\geq1$, there is a dimension $d=2k+1$ such that, at every sufficiently large dyadic horizon $n=2^{J+1}$, a convex one-Lipschitz objective on the Euclidean unit ball, an initialization at a minimizer, and an admissible subgradient selection satisfy
+\begin{equation}
+f(x_n)-f^*\geq\frac{k}{2\sqrt{2n}}.
+\label{eq:staircase-lower}
+\end{equation}
+Consequently, the worst-case constant of this standard anytime schedule is $\Omega(d)$ in fixed dimension.
+\end{theorem}
+
+The proof, given in the supplement, places the finite multiscale trajectory of \citet{beretta2026sharp} at the end of a sufficiently long dyadic plateau and selects the zero subgradient beforehand. The trajectory stays inside the unit ball because its squared distance from the starting minimizer grows by at most one per normalized update. This lower bound concerns the staircase schedule \eqref{eq:staircase}. It does not strengthen the $\Omega(\log d)$ lower bound known for the exact schedule $t^{-1/2}$.
+
+\section{Strongly Convex Anytime Rates}
+
+Assume now that $f$ is $\mu$-strongly convex on $\cX$:
+\[
+f(y)\geq f(x)+\langle g,y-x\rangle+\frac{\mu}{2}\|y-x\|^2
+\]
+for $x,y\in\cX$ and $g\in\partial f(x)$. The standard schedules admit a constant-order suffix best iterate, after scaling by $1/n$. Theorem~\ref{thm:master} then prevents the terminal point from losing more than $O(d/n)$.
+
+\begin{theorem}[Standard strongly convex schedules]
+\label{thm:strong}
+Let $n\geq6$ and let $r=r_{\lfloor n/2\rfloor,n}$. Each of the following holds for every initialization and every admissible subgradient selection:
+\begin{enumerate}
+\item If $\eta_t=1/(\mu t)$, then
+\begin{equation}
+f(x_n)-f^*\leq\frac{(6r+3)L^2}{\mu n}.
+\label{eq:strong-one}
+\end{equation}
+\item If $\eta_t=2/\{\mu(t+1)\}$, then
+\begin{equation}
+f(x_n)-f^*\leq\frac{(8r+4)L^2}{\mu n}.
+\label{eq:strong-two}
+\end{equation}
+\end{enumerate}
+The constants are not optimized.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For the first schedule, the distance recursion gives
+\begin{equation}
+\|x_t-x^*\|^2\leq\frac{L^2}{\mu^2(t-1)},\qquad t\geq2.
+\label{eq:distance-one}
+\end{equation}
+Strong convexity and \eqref{eq:projection} imply
+\begin{align*}
+f(x_t)-f^*
+&\leq\frac12(\eta_t^{-1}-\mu)\|x_t-x^*\|^2\\
+&\quad-\frac{\|x_{t+1}-x^*\|^2}{2\eta_t}+\frac{\eta_tL^2}{2}.
+\end{align*}
+Since $\eta_t^{-1}-\mu=\eta_{t-1}^{-1}$, these terms telescope over the final half of the run. This produces a suffix point with gap $O(L^2/(\mu n))$. Theorem~\ref{thm:master} adds at most $2rL^2/(\mu\lfloor n/2\rfloor)$.
+
+For the second schedule, $\|x_t-x^*\|^2\leq4L^2/(\mu^2t)$ and $\eta_t^{-1}-\mu\leq\eta_{t-1}^{-1}$. The same suffix argument applies. The supplement gives the index calculations and stated constants.
+\end{proof}
+
+Existing dimension-free analyses give $O(L^2\log n/(\mu n))$ for these horizon-free steps \citep{harvey2019tight,liu2024revisiting}. Hence Theorem~\ref{thm:strong} yields
+\begin{equation}
+f(x_n)-f^*=O\left(\frac{L^2}{\mu n}\min\{d+1,\log(n+1)\}\right).
+\label{eq:strong-phase}
+\end{equation}
+The deterministic lower bound is $\Omega(L^2\log(d+1)/(\mu n))$ \citep{liu2021dimension}, with an $\Omega(L^2/(\mu n))$ bound already in one dimension. Thus the $n^{-1}$ rate is optimal in every fixed dimension. This also answers, in the deterministic fixed-dimensional setting, the question noted by \citet{liu2024revisiting} of whether the last iterate under $2/\{\mu(t+1)\}$ can match the $n^{-1}$ rate of nonuniform averaging.
+
+\section{Discussion}
+
+Table~\ref{tab:comparison} summarizes the deterministic nonsmooth picture. The new entries concern one fixed schedule used at every horizon. Rates suppress problem parameters and universal constants.
+
+\begin{table}[h]
+\centering
+\caption{Last-iterate rates for projected deterministic subgradient descent.}
+\label{tab:comparison}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Setting & Prior bound & This paper\\
+\midrule
+Convex, $t^{-1/2}$ & $\log n/\sqrt n$ & $d/\sqrt n$\\
+Strong, $t^{-1}$ & $\log n/n$ & $d/n$\\
+Convex, $t^{-q}$ & generic logarithm & Eq.~\eqref{eq:polynomial}\\
+Arbitrary steps & constant-step result & rank conversion\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Relation to constant-step geometry.} Theorem~\ref{thm:master} uses the last-exit and obtuse-vector mechanism introduced by \citet{beretta2026sharp}. Three changes are essential for the anytime result. The normalization uses the largest realized update, the comparator argument allows a different multiplier at every step, and the dimension count is localized to the observed suffix span. A late suffix is what joins this geometry to decreasing-step regret.
+
+\paragraph{Why boundedness appears only in the convex corollary.} The conversion theorem itself is independent of domain diameter. Boundedness enters Proposition~\ref{prop:convex} only to control the changing inverse step sizes in suffix regret. Strong convexity supplies its own distance decay, so Theorem~\ref{thm:strong} needs no diameter assumption.
+
+\paragraph{Limits.} Our result does not settle the sharp dependence on dimension for the exact power-law schedules. The known lower factor is $\log(d+1)$ and our upper factor at fixed scale is $d+1$. It also does not settle stochastic fixed-dimensional behavior. The pathwise ordering of objective levels fails when the update direction is only unbiased. Indeed, oracle structure determines even the one-dimensional answer \citep{beretta2026stochastic}.
+
+\paragraph{Broader steps.} Proposition~\ref{prop:convex} applies verbatim to positive adaptive steps whenever their realized sequence is nonincreasing. Theorem~\ref{thm:master} itself needs no monotonicity. It can therefore be paired with sharper problem-specific suffix guarantees, including bounds that retain $\sum_t\eta_t\|g_t\|^2$. This separates the last-iterate difficulty from the task of finding one good suffix point.
+
+\section{Conclusion}
+
+Standard decreasing steps do not incur a horizon logarithm merely because the stopping time is unknown. In deterministic fixed dimension, their last iterates achieve the same $n^{-1/2}$ and $n^{-1}$ horizon rates as averaging. A rank-adaptive suffix conversion explains why: only finitely many well-separated objective levels can be exited for the last time along a finite-dimensional trajectory. The remaining open question is quantitative rather than asymptotic in the horizon, namely whether the linear rank factor can be reduced toward the logarithmic dimension lower bound for the exact power-law schedules.
+
+\bibliography{references}
+
+\end{document}

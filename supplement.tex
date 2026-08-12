@@ -1,0 +1,241 @@
+\documentclass[twoside]{article}
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{url}
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cX}{\mathcal X}
+\begin{document}
+\runningauthor{}
+\twocolumn[
+\aistatstitle{Supplement: Anytime Last Iterates in Fixed Dimension}
+\aistatsauthor{Pahan Dewasurendra}
+\aistatsaddress{Johns Hopkins University}
+]
+
+\section{Linear Algebra Used in the Main Proof}
+
+\begin{lemma}[Obtuse vectors in an open halfspace]
+\label{lem:obtuse}
+Let $v_1,\ldots,v_M$ lie in a vector space of dimension $r$. If there is a vector $u$ such that $\langle u,v_i\rangle>0$ for every $i$, and $\langle v_i,v_j\rangle<0$ for every $i\neq j$, then $M\leq r$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\sum_i\alpha_iv_i=0$ is a nontrivial linear dependence. Taking its inner product with $u$ shows that the nonzero coefficients cannot all have the same sign. Let $P=\{i:\alpha_i>0\}$ and $N=\{j:\alpha_j<0\}$. Both are nonempty and
+\[
+w:=\sum_{i\in P}\alpha_iv_i=\sum_{j\in N}(-\alpha_j)v_j.
+\]
+Taking the inner product of these two representations gives
+\[
+\|w\|^2=\sum_{i\in P}\sum_{j\in N}\alpha_i(-\alpha_j)\langle v_i,v_j\rangle<0,
+\]
+a contradiction. The vectors are linearly independent, so there are at most $r$ of them.
+\end{proof}
+
+\section{Convex Suffix Bound}
+
+We prove Proposition 2 and Corollary 3 from the main paper with all constants.
+
+Let $x^*$ be a constrained minimizer and put $A_t=\|x_t-x^*\|^2$. The projection inequality gives
+\begin{equation}
+2\{f(x_t)-f^*\}
+\leq\frac{A_t-A_{t+1}}{\eta_t}+\eta_t\|g_t\|^2.
+\label{eq:basic}
+\end{equation}
+For a nonincreasing positive sequence,
+\begin{align}
+\sum_{t=s}^{n-1}\frac{A_t-A_{t+1}}{\eta_t}
+&=\frac{A_s}{\eta_s}
++\sum_{t=s+1}^{n-1}A_t\left(\frac1{\eta_t}-\frac1{\eta_{t-1}}\right)
+-\frac{A_n}{\eta_{n-1}}\nonumber\\
+&\leq\frac{D^2}{\eta_{n-1}}.
+\label{eq:summation-parts}
+\end{align}
+Summing \eqref{eq:basic}, dividing by $2(n-s)$, and using the smallest gap among $x_s,\ldots,x_{n-1}$ proves
+\[
+\min_{s\leq t<n}\{f(x_t)-f^*\}
+\leq\frac{D^2/\eta_{n-1}+\sum_{t=s}^{n-1}\eta_t\|g_t\|^2}{2(n-s)}.
+\]
+Theorem 1 of the main paper converts this point to the terminal iterate and proves Proposition 2.
+
+For Corollary 3, let $s=\lfloor n/2\rfloor$ and $m=n-s$. When $n\geq4$, $m\geq n/2$ and $s\geq n/4$. Under $\eta_t=\alpha D/(L\sqrt t)$,
+\begin{align*}
+2r_{s,n}L\rho_{s,n}
+&\leq\frac{2\alpha r_{s,n}DL}{\sqrt s}
+\leq\frac{4\alpha r_{s,n}DL}{\sqrt n},\\
+\frac{D^2}{2m\eta_{n-1}}
+&\leq\frac{DL}{\alpha\sqrt n},\\
+\frac{L^2\sum_{t=s}^{n-1}\eta_t}{2m}
+&\leq\frac{\alpha DL}{2\sqrt s}
+\leq\frac{\alpha DL}{\sqrt n}.
+\end{align*}
+Adding these inequalities gives the stated bound. The choice $\alpha=(4d+1)^{-1/2}$ minimizes $\alpha^{-1}+(4d+1)\alpha$.
+
+\section{Strongly Convex Suffix Bounds}
+
+Strong convexity gives, for every selected subgradient,
+\begin{equation}
+\langle g_t,x_t-x^*\rangle
+\geq f(x_t)-f^*+\frac{\mu}{2}A_t
+\geq\mu A_t.
+\label{eq:strong-inner}
+\end{equation}
+The second inequality also uses $f(x_t)-f^*\geq\mu A_t/2$. The projection inequality first gives
+\begin{equation}
+A_{t+1}\leq(1-\mu\eta_t)A_t+\eta_t^2L^2.
+\label{eq:distance-recursion}
+\end{equation}
+Using the second inequality in \eqref{eq:strong-inner} gives the sharper version
+\begin{equation}
+A_{t+1}\leq(1-2\mu\eta_t)A_t+\eta_t^2L^2.
+\label{eq:distance-recursion-sharp}
+\end{equation}
+Retaining the objective gap only once gives
+\begin{equation}
+f(x_t)-f^*
+\leq\frac12(\eta_t^{-1}-\mu)A_t
+-\frac{A_{t+1}}{2\eta_t}+\frac{\eta_tL^2}{2}.
+\label{eq:strong-gap}
+\end{equation}
+
+\subsection{The schedule $\eta_t=1/(\mu t)$}
+
+Put $C=L^2/\mu^2$. Equation \eqref{eq:distance-recursion-sharp} gives $A_2\leq C$. If $A_t\leq C/(t-1)$ for $t\geq2$, then
+\[
+A_{t+1}\leq\left(1-\frac2t\right)\frac{C}{t-1}+\frac{C}{t^2}
+=\frac{C(t^2-t-1)}{t^2(t-1)}\leq\frac Ct.
+\]
+Thus $A_t\leq C/(t-1)$ for every $t\geq2$.
+
+Since $\eta_t^{-1}-\mu=\eta_{t-1}^{-1}$, summing \eqref{eq:strong-gap} from $s$ to $n-1$ gives
+\begin{equation}
+\begin{aligned}
+\sum_{t=s}^{n-1}\{f(x_t)-f^*\}
+&\leq\frac{A_s}{2\eta_{s-1}}
++\frac{L^2}{2}\sum_{t=s}^{n-1}\eta_t\\
+&\leq\frac{L^2}{2\mu}+\frac{L^2(n-s)}{2\mu s}.
+\end{aligned}
+\label{eq:strong-suffix-one}
+\end{equation}
+Let $s=\lfloor n/2\rfloor$ and $m=n-s$. For $n\geq6$, $s\geq n/3$, $m\geq n/2$, and $m/s\leq2$. Therefore the best suffix gap is at most $3L^2/(\mu n)$. The conversion term is at most
+\[
+2r_{s,n}L^2\eta_s=\frac{2r_{s,n}L^2}{\mu s}
+\leq\frac{6r_{s,n}L^2}{\mu n}.
+\]
+This proves the first claim of Theorem 6.
+
+\subsection{The schedule $\eta_t=2/\{\mu(t+1)\}$}
+
+Equation \eqref{eq:distance-recursion} gives $A_2\leq C$. We claim $A_t\leq4C/t$. Indeed, if the claim holds at $t$, then
+\begin{align*}
+A_{t+1}
+&\leq\frac{t-1}{t+1}\frac{4C}{t}+\frac{4C}{(t+1)^2}
+\leq\frac{4C}{t+1}.
+\end{align*}
+The last inequality is equivalent to $(t-1)/t+1/(t+1)\leq1$.
+
+Here $\eta_t^{-1}-\mu=\mu(t-1)/2\leq\eta_{t-1}^{-1}$. Summing \eqref{eq:strong-gap} and discarding the resulting nonpositive interior terms gives
+\begin{align}
+\sum_{t=s}^{n-1}\{f(x_t)-f^*\}
+&\leq\frac{A_s}{2\eta_{s-1}}+\frac{L^2}{2}\sum_{t=s}^{n-1}\eta_t\nonumber\\
+&\leq\frac{L^2}{\mu}+\frac{L^2(n-s)}{\mu(s+1)}.
+\label{eq:strong-suffix-two}
+\end{align}
+For $s=\lfloor n/2\rfloor$, the best suffix gap is at most $4L^2/(\mu n)$. The conversion term is bounded by
+\[
+2r_{s,n}L^2\eta_s
+=\frac{4r_{s,n}L^2}{\mu(s+1)}
+\leq\frac{8r_{s,n}L^2}{\mu n}.
+\]
+This proves the second claim of Theorem 6.
+
+\section{Polynomial Schedules and Staircase Lower Bound}
+
+\subsection{Proof of the polynomial-schedule corollary}
+
+Take $s=\lfloor n/2\rfloor$ and $m=n-s$. For $n\geq4$, we have $m\geq n/2$ and $s\geq n/4$. Under $\eta_t=\alpha D/(Lt^q)$, Proposition 2 in the main paper gives
+\begin{align*}
+2r_{s,n}L\rho_{s,n}
+&\leq2\alpha r_{s,n}DLs^{-q}
+\leq8\alpha r_{s,n}DLn^{-q},\\
+\frac{D^2}{2m\eta_{n-1}}
+&\leq\frac{DL}{\alpha}n^{q-1},\\
+\frac{L^2\sum_{t=s}^{n-1}\eta_t}{2m}
+&\leq\frac{\alpha DL}{2s^q}
+\leq2\alpha DLn^{-q}.
+\end{align*}
+Their sum is the polynomial-schedule display in the main paper. For fixed rank and scale, its two powers balance only when $q=1/2$.
+
+\subsection{Proof of Theorem 5}
+
+We use the following finite construction from \citet[Theorem 13]{beretta2026sharp}. For every integer $k\geq1$, there are a finite set $A_k\subset\mathbb R^{2k+1}$ containing zero, vectors $a_1,\ldots,a_{T_k+1}\in A_k\setminus\{0\}$, and an integer $T_k<1000^{k+1}$ with these properties:
+\begin{enumerate}
+\item every vector in $A_k$ has norm at most one
+\item if $S_t=\sum_{i<t}a_i$, then $a_t\in\arg\min_{a\in A_k}\langle S_t,a\rangle$
+\item $-\langle S_{T_k+1},a_{T_k+1}\rangle=k/4$
+\end{enumerate}
+For the support function
+\[
+F_k(y)=\max_{a\in A_k}\langle a,y\rangle,
+\]
+these properties imply that $F_k$ is convex and one-Lipschitz, $F_k\geq0$, and the unit-step subgradient method may follow
+\[
+\begin{aligned}
+y_1&=0,\\
+y_{t+1}&=y_t-a_t=-S_{t+1},\\
+F_k(y_{T_k+1})&=\frac{k}{4}.
+\end{aligned}
+\]
+
+Fix any $J$ with $2^J\geq T_k$ and set $n=2^{J+1}$. The final plateau of the staircase schedule in the main paper has step $\eta=2^{-J/2}$. Run at the origin using the admissible subgradient zero until update $n-T_k$. During the final $T_k$ updates, select $a_1,\ldots,a_{T_k}$. Positive scaling preserves the active pieces of a support function, so the resulting points are
+\[
+x_{n-T_k+r}=\eta y_{r+1},
+\qquad 0\leq r\leq T_k.
+\]
+
+These updates are unaffected by projection onto the unit ball. Indeed, the projection comparator inequality for the normalized trajectory, with comparator zero, gives
+\[
+\|y_{r+1}\|^2
+\leq\|y_r\|^2+1-2F_k(y_r)
+\leq\|y_r\|^2+1.
+\]
+Thus $\|y_{r+1}\|\leq\sqrt r$, and
+\[
+\|x_{n-T_k+r}\|
+\leq\eta\sqrt{T_k}
+\leq2^{-J/2}2^{J/2}=1.
+\]
+The origin is a minimizer on the ball. At the terminal point,
+\[
+F_k(x_n)=\eta F_k(y_{T_k+1})
+=\frac{k}{4\,2^{J/2}}
+=\frac{k}{2\sqrt{2n}}.
+\]
+This proves Theorem 5. Since $k=(d-1)/2$, the fixed-dimensional constant grows linearly in $d$.
+
+\section{Scope and Literature Audit}
+
+The following points delimit the contribution.
+\begin{itemize}
+\item \citet{shamir2013sgd} establish the classical $O(\log n/\sqrt n)$ and $O(\log n/n)$ last-iterate upper bounds.
+\item \citet{harvey2019tight} give matching deterministic high-dimensional constructions for the standard decreasing schedules.
+\item \citet{jain2021making} and \citet{zamani2025exact} remove the logarithm using schedules that depend on the stopping horizon.
+\item \citet{koren2020open} isolate fixed dimension and explicitly note the analogous question for decreasing steps.
+\item \citet{liu2021dimension} prove $\Omega(\log d/\sqrt n)$ and $\Omega(\log d/n)$ deterministic lower bounds, and leave dimension-dependent upper bounds open.
+\item \citet{kornowski2026last} rule out a dimension-free optimal anytime guarantee for every step sequence. Their construction allows dimension to grow with the horizon.
+\item \citet{beretta2026sharp} prove the sharp $\min\{d,\log n\}$ terminal excursion for a horizon-tuned constant step. The main paper adapts their last-exit geometry to arbitrary realized step lengths and local trajectory rank.
+\item \citet{liu2024revisiting} provide a broad stochastic and composite theory. Their March 2026 version retains $O(\log n/n)$ for the standard nonsmooth strongly convex anytime schedules and notes that an $O(1/n)$ last-iterate result for $2/\{\mu(t+1)\}$ is unknown.
+\item \citet{beretta2026stochastic} show that stochastic fixed-dimensional behavior depends on oracle structure. Their general bounded-variance lower bound can retain a logarithm already in one dimension.
+\end{itemize}
+
+We found no prior pathwise suffix-to-last inequality involving trajectory rank and realized step lengths, nor a deterministic fixed-dimensional $O(n^{-1/2})$ or $O(n^{-1})$ theorem for the standard decreasing last iterates. The new results do not claim a sharp dependence on $d$ and do not apply to noisy stochastic directions.
+
+\bibliography{references}
+\end{document}
