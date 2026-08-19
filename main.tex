@@ -30,13 +30,7 @@ The standard horizon-free subgradient schedules, $\eta_t\asymp t^{-1/2}$ for con
 
 \section{Introduction}
 
-Projected subgradient descent is among the simplest methods for nonsmooth convex optimization. Its averages attain the optimal $n^{-1/2}$ rate for Lipschitz convex objectives and the optimal $n^{-1}$ rate under strong convexity. The last iterate is more delicate. For the standard horizon-free schedules
-\[
-\eta_t\asymp t^{-1/2}
-\quad\text{and}\quad
-\eta_t\asymp t^{-1},
-\]
-the classical guarantees lose a factor $\log n$ \citep{shamir2013sgd,harvey2019tight}. High-dimensional deterministic constructions show that these losses are real \citep{harvey2019tight}. Horizon-dependent schedules can remove them \citep{jain2021making,zamani2025exact}, but they must know when the algorithm will stop.
+Projected subgradient descent is among the simplest methods for nonsmooth convex optimization. Its averages attain the optimal $n^{-1/2}$ rate for Lipschitz convex objectives and the optimal $n^{-1}$ rate under strong convexity. The last iterate is more delicate. For the standard horizon-free schedules \[ \eta_t\asymp t^{-1/2} \quad\text{and}\quad \eta_t\asymp t^{-1}, \] the classical guarantees lose a factor $\log n$ \citep{shamir2013sgd,harvey2019tight}. High-dimensional deterministic constructions show that these losses are real \citep{harvey2019tight}. Horizon-dependent schedules can remove them \citep{jain2021making,zamani2025exact}, but they must know when the algorithm will stop.
 
 Dimension changes this picture. \citet{koren2020open} asked whether standard last iterates recover the optimal horizon rate when dimension is fixed. \citet{liu2021dimension} proved lower bounds proportional to $\log d$, but left dimension-dependent upper bounds open. Very recent work resolves the deterministic question for a horizon-tuned constant step. For $\eta=\Theta(n^{-1/2})$, the sharp terminal excursion is $\Theta(\min\{d,\log n\})\eta L^2$ \citep{beretta2026sharp}. That theorem does not cover a single decreasing schedule that is run without a stopping horizon.
 
@@ -113,26 +107,14 @@ f(x_n)-\min_{s\leq t\leq n}f(x_t)
 The theorem is meaningful even when the domain is unbounded and the steps are nonmonotone. Its scale $\rho_{s,n}$ is invariant under reciprocal rescaling of the step and selected subgradient.
 
 \begin{proof}
-The claim is immediate if $\rho_{s,n}=0$. Assume it is positive. Translate by an arbitrary point, scale points by $\rho_{s,n}$, and scale objective values by $L\rho_{s,n}$. We may therefore work with iterates $y_t$, objective $F$, and numbers
-\[
-a_t=\frac{\eta_tL}{\rho_{s,n}},
-\qquad
-b_t=\frac{\eta_t\|g_t\|}{\rho_{s,n}}\leq1.
-\]
-Writing $h_t=g_t/L\in\partial F(y_t)$, inequality \eqref{eq:projection} becomes
+The claim is immediate if $\rho_{s,n}=0$. Assume it is positive. Translate by an arbitrary point, scale points by $\rho_{s,n}$, and scale objective values by $L\rho_{s,n}$. We may therefore work with iterates $y_t$, objective $F$, and numbers \[ a_t=\frac{\eta_tL}{\rho_{s,n}}, \qquad b_t=\frac{\eta_t\|g_t\|}{\rho_{s,n}}\leq1. \] Writing $h_t=g_t/L\in\partial F(y_t)$, inequality \eqref{eq:projection} becomes
 \begin{equation}
 \|y_{t+1}-z\|^2\leq\|y_t-z\|^2+b_t^2-2a_t\{F(y_t)-F(z)\}.
 \label{eq:normalized}
 \end{equation}
 Also $|F(y_{t+1})-F(y_t)|\leq1$ because the projected update has length at most $b_t$ and $F$ is one-Lipschitz.
 
-Put $m=\min_{s\leq t\leq n}F(y_t)$, $H=F(y_n)$, and $q=H-m$. There is nothing to prove if $q=0$. Otherwise set $J=\lceil q\rceil-1$. For $0\leq j\leq J$, let $I_j=\{t\in\{s,\ldots,n\}:F(y_t)\leq m+j\}$ and define
-\[
-\tau_j=\max I_j,
-\qquad p_j=y_{\tau_j},
-\qquad v_j=y_n-p_j.
-\]
-The one-step objective bound implies
+Put $m=\min_{s\leq t\leq n}F(y_t)$, $H=F(y_n)$, and $q=H-m$. There is nothing to prove if $q=0$. Otherwise set $J=\lceil q\rceil-1$. For $0\leq j\leq J$, let $I_j=\{t\in\{s,\ldots,n\}:F(y_t)\leq m+j\}$ and define \[ \tau_j=\max I_j, \qquad p_j=y_{\tau_j}, \qquad v_j=y_n-p_j. \] The one-step objective bound implies
 \begin{equation}
 \tau_0<\tau_1<\cdots<\tau_J<n.
 \label{eq:exits}
@@ -150,13 +132,7 @@ Now take $i\leq j-2$. By \eqref{eq:exits}, every $t\geq\tau_j$ occurs after the 
 \leq\frac{\eta_t\|g_t\|}{\rho_{s,n}}=b_t\leq1.
 \label{eq:ratio}
 \end{equation}
-Summing \eqref{eq:normalized} with comparator $p_i$ from $\tau_j$ to $n-1$ and using \eqref{eq:ratio} gives
-\[
-\|y_n-p_i\|^2
-<\|p_j-p_i\|^2-\sum_{t=\tau_j}^{n-1}b_t^2
-\leq\|p_j-p_i\|^2-\|v_j\|^2.
-\]
-Since $p_j-p_i=v_i-v_j$, expansion yields
+Summing \eqref{eq:normalized} with comparator $p_i$ from $\tau_j$ to $n-1$ and using \eqref{eq:ratio} gives \[ \|y_n-p_i\|^2 <\|p_j-p_i\|^2-\sum_{t=\tau_j}^{n-1}b_t^2 \leq\|p_j-p_i\|^2-\|v_j\|^2. \] Since $p_j-p_i=v_i-v_j$, expansion yields
 \begin{equation}
 \langle v_i,v_j\rangle<0
 \quad\text{whenever }|i-j|\geq2.
@@ -221,11 +197,7 @@ The same argument identifies the horizon exponent for every polynomially decreas
 
 \begin{corollary}[Polynomial schedules]
 \label{cor:polynomial}
-Let $q\in(0,1)$, $n\geq4$, and
-\[
-\eta_t=\frac{\alpha D}{Lt^q}.
-\]
-With $r=r_{\lfloor n/2\rfloor,n}$,
+Let $q\in(0,1)$, $n\geq4$, and \[ \eta_t=\frac{\alpha D}{Lt^q}. \] With $r=r_{\lfloor n/2\rfloor,n}$,
 \begin{equation}
 f(x_n)-f^*
 \leq DL\left\{\frac{n^{q-1}}{\alpha}
@@ -257,11 +229,7 @@ The proof, given in the supplement, places the finite multiscale trajectory of \
 
 \section{Strongly Convex Anytime Rates}
 
-Assume now that $f$ is $\mu$-strongly convex on $\cX$:
-\[
-f(y)\geq f(x)+\langle g,y-x\rangle+\frac{\mu}{2}\|y-x\|^2
-\]
-for $x,y\in\cX$ and $g\in\partial f(x)$. The standard schedules admit a constant-order suffix best iterate, after scaling by $1/n$. Theorem~\ref{thm:master} then prevents the terminal point from losing more than $O(d/n)$.
+Assume now that $f$ is $\mu$-strongly convex on $\cX$: \[ f(y)\geq f(x)+\langle g,y-x\rangle+\frac{\mu}{2}\|y-x\|^2 \] for $x,y\in\cX$ and $g\in\partial f(x)$. The standard schedules admit a constant-order suffix best iterate, after scaling by $1/n$. Theorem~\ref{thm:master} then prevents the terminal point from losing more than $O(d/n)$.
 
 \begin{theorem}[Standard strongly convex schedules]
 \label{thm:strong}
